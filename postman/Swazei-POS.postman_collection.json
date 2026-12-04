@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "Swazei Multi-Tenant POS API",
+    "description": "Postman collection for the Multi-Tenant POS Sales & Inventory Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3004/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "storeId", "value": "STORE_A1_UUID" },
+    { "key": "productId", "value": "PRODUCT_A1_UUID" },
+    { "key": "saleId", "value": "SALE_UUID" },
+    { "key": "otherMerchantProductId", "value": "PRODUCT_B1_UUID" },
+    { "key": "otherMerchantStoreId", "value": "STORE_B1_UUID" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Merchant A Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin.a@swazei-pos.local\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stores",
+      "item": [
+        {
+          "name": "Create Store",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alpha Mall Store (A3)\",\n  \"address\": \"Phoenix Marketcity, Bengaluru\"\n}"
+            },
+            "url": "{{baseUrl}}/stores"
+          }
+        },
+        {
+          "name": "List Accessible Stores",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores"
+          }
+        },
+        {
+          "name": "Get Store Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}"
+          }
+        },
+        {
+          "name": "Update Store",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alpha Flagship Store (Updated)\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('productId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Artisan Matcha Powder 200g\",\n  \"sku\": \"ALPHA-MAT-010\",\n  \"description\": \"Ceremonial grade matcha\",\n  \"price\": 29.50\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "List Products (Search & Pagination)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?page=1&limit=20&search=Espresso&status=ACTIVE"
+          }
+        },
+        {
+          "name": "Get Product Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 27.00\n}"
+            },
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Deactivate (Delete) Product",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Create Store Inventory",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 50\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}/inventory"
+          }
+        },
+        {
+          "name": "List Store Inventory (Cached)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}/inventory?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Get Product Inventory in Store",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}/inventory/{{productId}}"
+          }
+        },
+        {
+          "name": "Update Store Inventory",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adjustment\": 10\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}/inventory/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Create Sale (Success)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pos-req-0001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}/sales"
+          }
+        },
+        {
+          "name": "Duplicate Sale Request (Same Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pos-req-0001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}/sales"
+          }
+        },
+        {
+          "name": "Create Sale (Insufficient Inventory - 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pos-req-insuff-0001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 99999\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}/sales"
+          }
+        },
+        {
+          "name": "Create Sale (Failed Payment - set MOCK_PAYMENT_DEFAULT_STATUS=FAILED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pos-req-fail-0001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/stores/{{storeId}}/sales"
+          }
+        },
+        {
+          "name": "List Store Sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}/sales?page=1&limit=20&sortOrder=DESC"
+          }
+        },
+        {
+          "name": "Get Sale Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}/sales/{{saleId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Multi-Tenant Security Checks",
+      "item": [
+        {
+          "name": "Cross-Tenant Product Access (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{otherMerchantProductId}}"
+          }
+        },
+        {
+          "name": "Cross-Tenant Store Inventory Access (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{otherMerchantStoreId}}/inventory"
+          }
+        }
+      ]
+    }
+  ]
+}
